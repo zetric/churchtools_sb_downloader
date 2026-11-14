@@ -1,3 +1,7 @@
+# 1.1.2
+
+- 🐞 Increase memory limit as OOM kill was observed
+
 # 1.1.1
 
 - 🐞 Fix Songbeamer collection "FileName" path encoding

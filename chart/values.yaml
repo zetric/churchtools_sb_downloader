@@ -9,7 +9,7 @@ image:
   pullSecret: dockerregistry
 
 memoryRequests: 10M
-memoryLimits: 100M
+memoryLimits: 300M
 
 environment:
   # Loglevel
