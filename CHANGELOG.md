@@ -1,3 +1,8 @@
+# 1.2.0
+
+- 🆕 Adds both agenda item note and group category notes to the agenda
+- 🆕 Support for any title in a song element (before it had to be named "Lied")
+
 # 1.1.2
 
 - 🐞 Increase memory limit as OOM kill was observed

@@ -26,6 +26,20 @@
           <div class="text-center">
             <input type="submit" class="btn btn-primary mb-3 mt-4" name="" value="Absenden">
           </div>
+          {% if servicegroups and env_data['token'] %}
+          <div>
+            <h3 class="text-center mt-2 mb-4">Service Groups</h3>
+            <select class="form-select" aria-label="Instanz" name="servicegroup_selected" id="servicegroup_selected" onchange="this.form.submit()">
+              {% if env_data['servicegroup_selected'] %}
+              <option value="{{ env_data['servicegroup_selected'] }}" selected>{{ env_data['servicegroup_selected'] }}</option>
+              {% endif %}
+              {% for servicegroup in servicegroups %}
+              <option value="{{ servicegroup['name'] }}">{{ servicegroup['name'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <br>
+          {% endif %}
           {% if calendar_names and env_data['token'] %}
           <div>
             <h3 class="text-center mt-2 mb-4">Kalender</h3>
@@ -91,14 +105,15 @@
                 <li class="list-group-item text-bg-danger">{{ agenda_item['title'] }}</li>
                 {% elif agenda_item['type'] == 'song' %}
                 <li class="list-group-item">
-                  <p class="fw-bold mb-auto">{{ agenda_item['title'] }}</p>
-                  <p class="mt-0 mb-0">{{ agenda_item['song']['title'] }}</p>
+                  <p><span class="fw-bold mb-auto">{{ agenda_item['title'] }}:</span> <span class="mt-0 mb-0">{{ agenda_item['song']['title'] }}</span></p>
                   {% if agenda_item['note'] %}<p class="mt-0 mb-0">{{ agenda_item['note'] }}</p>{% endif %}
+                  {% if agenda_item['serviceGroupNotes'] %}{% for servicegroup in agenda_item['serviceGroupNotes'] %}{% if servicegroup['serviceGroupId'] == servicegroup_id %}<p class="mt-0 mb-0">{{ servicegroup['note'] }}</p>{% endif %}{% endfor %}{% endif %}
                 </li>
                 {% else %}
                 <li class="list-group-item">
                   <p class="fw-bold mb-auto">{{ agenda_item['title'] }}</p>
-                  {% if agenda_item['note'] %}<p class="mt-0"> {{ agenda_item['note'] }}</p>{% endif %}
+                  {% if agenda_item['note'] %}<p class="mt-0 mb-0">{{ agenda_item['note'] }}</p>{% endif %}
+                  {% if agenda_item['serviceGroupNotes'] %}{% for servicegroup in agenda_item['serviceGroupNotes'] %}{% if servicegroup['serviceGroupId'] == servicegroup_id %}<p class="mt-0 mb-0">{{ servicegroup['note'] }}</p>{% endif %}{% endfor %}{% endif %}
                 </li>
                 {% endif %}
                 {% endfor %}

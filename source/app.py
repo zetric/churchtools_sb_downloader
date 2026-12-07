@@ -42,10 +42,39 @@ def main():
       )
       
       # Early definitions to not let the renering function fail
+      agenda_items = []
       calendar_names = []
       events_calendar = []
-      agenda_items = []
       event_selected = None
+      servicegroups = []
+      servicegroup_id = ""
+
+      logger.info("Getting general account and campus information")
+      # Get whoami info for getting the campus of the current user
+      if (whoami_json := ct.ct_whoami())[1] == False:
+        logger.error("Error during querying whoami: " + str(whoami_json[0]))
+        return render_template('home.html', env_data=env_data, error=f"Fehler beim Laden allgemeiner Benutzerinformationen: {whoami_json[0]}")
+      campusId = whoami_json[1]['campusId']
+      logger.info(f"Campus Id: {campusId}")
+      logger.info("Getting campus name")
+      if (campusid_json := ct.ct_get_campus_by_id(campusId))[1] == False:
+        logger.error("Error during querying campus: " + str(campusid_json[0]))
+        return render_template('home.html', env_data=env_data, error=f"Fehler beim Laden des Campus: {campusid_json[0]}")
+      campusName = campusid_json[1]['shorty']
+      logger.info(f"Campus Name: {campusName}")
+
+      logger.info("Getting service groups by campus")
+      if (servicegroups_json := ct.ct_get_servicegroups())[1] == False:
+        logger.error("Error during service groups: " + str(campusid_json[0]))
+        return render_template('home.html', env_data=env_data, error=f"Fehler beim Laden der Servcie Groups: {campusid_json[0]}")
+      for servicegroup in servicegroups_json[1]:
+        if servicegroup['campusId'] == campusId:
+          servicegroups.append(servicegroup)
+
+      if 'servicegroup_selected' in env_data:
+        for servicegroup in servicegroups_json[1]:
+            if servicegroup['name'] == env_data['servicegroup_selected']:
+              servicegroup_id = servicegroup['id']
 
       logger.info("Getting calendars")
       # Get calendar names to use them later to query the events associated with the right calendar
@@ -144,6 +173,11 @@ def main():
               agenda_array = []
               for item in agenda_items:
                 agenda_element = {}
+                servicegroup_notes = ""
+                if 'serviceGroupNotes' in item:
+                  for servicegroup in item['serviceGroupNotes']:
+                    if servicegroup['serviceGroupId'] == servicegroup_id:
+                      servicegroup_notes = servicegroup['note']
                 match item['type']:
                   case 'text' | 'header':
                     agenda_element = {
@@ -159,14 +193,36 @@ def main():
                     fileUrl = file_element[1][0]['fileUrl']
                     ct.ct_download_file(fileName=file_element[1][0]['name'], fileUrl=fileUrl, target_path=TMP_FOLDER)
                     # Check if Song title is not set and replace with file name
-                    if item['title'] == "Lied" or item['title'] == "":
+                    if item['type'] == "song":
                       item['title'] = file_element[1][0]['name'].split('.')[0]
-                    agenda_element = {
-                      "title": item['title'],
-                      "type": item['type'],
-                      "fileName": f"{SB_ZIP_EXTRACTION_PATH}\\{file_element[1][0]['name']}",
-                      "note": item['note']
-                    }
+                    if servicegroup_notes:
+                      agenda_element = {
+                        "title": item['title'],
+                        "type": item['type'],
+                        "fileName": f"{SB_ZIP_EXTRACTION_PATH}\\{file_element[1][0]['name']}",
+                        "note": servicegroup_notes
+                      }
+                    elif item['note']:
+                      agenda_element = {
+                        "title": item['title'],
+                        "type": item['type'],
+                        "fileName": f"{SB_ZIP_EXTRACTION_PATH}\\{file_element[1][0]['name']}",
+                        "note": item['note']
+                      }
+                    elif servicegroup_notes and item['note']:
+                      agenda_element = {
+                        "title": item['title'],
+                        "type": item['type'],
+                        "fileName": f"{SB_ZIP_EXTRACTION_PATH}\\{file_element[1][0]['name']}",
+                        "note": f"{item['note']} - {servicegroup_notes}"
+                      }
+                    else:
+                      agenda_element = {
+                        "title": item['title'],
+                        "type": item['type'],
+                        "fileName": f"{SB_ZIP_EXTRACTION_PATH}\\{file_element[1][0]['name']}",
+                        "note": ""
+                      }
                   case _:
                     agenda_element = item
                 agenda_array.append(agenda_element)
@@ -193,7 +249,9 @@ def main():
         events_calendar=events_calendar,
         agenda_items=agenda_items,
         event=event_selected,
-        date_start=date_start
+        date_start=date_start,
+        servicegroups=servicegroups,
+        servicegroup_id=servicegroup_id
       )
 
     else:

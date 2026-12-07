@@ -21,7 +21,40 @@ class churchtools:
     self.CT_HEADERS_FORM = CT_HEADERS_FORM
  
 
-  # def ct_get_events(self, date_from, date_to, calendar) -> list:
+  def ct_whoami(self):
+
+    # --- Get general information of the current account
+
+    try:
+      (result:= requests.get(url = f"{self.CT_URL}/whoami", headers = self.CT_HEADERS_JSON)).raise_for_status()
+      result_json = json.loads(result.text)
+      result_json_complete = [
+        result.status_code,
+        result_json["data"]
+      ]
+      return result_json_complete
+    except requests.exceptions.HTTPError as err:
+      logger.error(err)
+      logger.error(result.text)
+      return [f"{result.status_code}:  {result.reason}", False]
+
+  
+  def ct_get_campus_by_id(self, id):
+
+    # --- Get campus by id
+
+    try:
+      (result:= requests.get(url = f"{self.CT_URL}/campuses/{id}", headers = self.CT_HEADERS_JSON)).raise_for_status()
+      result_json = json.loads(result.text)
+      result_json_complete = [
+        result.status_code,
+        result_json["data"]
+      ]
+      return result_json_complete
+    except requests.exceptions.HTTPError as err:
+      logger.error(err)
+      logger.error(result.text)
+      return [f"{result.status_code}:  {result.reason}", False]
 
 
   def ct_get_calendars(self):
@@ -77,6 +110,24 @@ class churchtools:
       logger.error(err)
       logger.error(result.text)
       return [f"{result.status_code}:  {result.reason}", False]
+
+
+  def ct_get_servicegroups(self):
+  
+      # --- Get all servicegroups
+  
+      try:
+        (result:= requests.get(url = f"{self.CT_URL}/servicegroups", headers = self.CT_HEADERS_JSON)).raise_for_status()
+        result_json = json.loads(result.text)
+        result_json_complete = [
+          result.status_code,
+          result_json["data"]
+        ]
+        return result_json_complete
+      except requests.exceptions.HTTPError as err:
+        logger.error(err)
+        logger.error(result.text)
+        return [f"{result.status_code}:  {result.reason}", False]
 
 
   def ct_get_song_file_element(self, arrangement_id):
