@@ -21,7 +21,7 @@ class songbeamer:
     def to_pascal_cp1252(s):
       result = []
       for b in s.encode("cp1252"):
-          if 32 <= b <= 126 and chr(b) not in ("#",):
+          if 32 <= b <= 126 and chr(b) not in ("#","'"):
               result.append(chr(b))
           else:
               result.append(f"'#{b}'")

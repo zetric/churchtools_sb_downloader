@@ -1,4 +1,8 @@
-# 1.2.0
+# 1.1.4
+
+- 🐞 Fix missing encoding of single quotes in Songbeamer collection
+
+# 1.1.3
 
 - 🆕 Adds both agenda item note and group category notes to the agenda
 - 🆕 Support for any title in a song element (before it had to be named "Lied")
